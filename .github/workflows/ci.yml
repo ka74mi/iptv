@@ -107,7 +107,7 @@ jobs:
       # 各ツールのバージョン。Renovate が更新を提案する（renovate.json の customManagers）。
       ACTIONLINT_VERSION: v1.7.12
       # zizmor は 1.32.0 以上が必要（actions.lock への対応が 1.32.0 から）。
-      ZIZMOR_VERSION: 1.32.0
+      ZIZMOR_VERSION: 1.33.0
     steps:
       - uses: actions/checkout@v7.0.1
         with:
