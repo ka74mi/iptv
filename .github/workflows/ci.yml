@@ -124,7 +124,7 @@ jobs:
       - name: actionlint
         run: go run "github.com/rhysd/actionlint/cmd/actionlint@${ACTIONLINT_VERSION}" -color
 
-      - uses: astral-sh/setup-uv@v10.3.3
+      - uses: astral-sh/setup-uv@v10.4.0
 
       # 指摘があると終了コード 11〜14 で失敗する。GH_TOKEN があるとオンライン監査も行う。
       - name: zizmor
