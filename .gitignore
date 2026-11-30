@@ -15,3 +15,7 @@ go.work.sum
 # 環境変数ファイル
 .env
 *.env
+
+# その他
+*.patch
+
