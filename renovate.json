@@ -11,9 +11,6 @@
   },
   "automerge": false,
   "automergeType": "pr",
-  "lockFileMaintenance": {
-    "enabled": true
-  },
   "customManagers": [
     {
       "customType": "regex",
@@ -71,6 +68,13 @@
       "matchManagers": ["dockerfile"],
       "matchDatasources": ["docker"],
       "pinDigests": true
+    },
+    {
+    "description": "digest/pinDigest は releaseTimestamp が無く stability-days が pending のままになる (https://github.com/renovatebot/renovate/discussions/45202)",
+    "matchManagers": ["dockerfile"],
+    "matchUpdateTypes": ["pinDigest", "digest"],
+    "minimumReleaseAgeBehaviour": "timestamp-optional",
+    "automerge": true
     }
   ]
 }
