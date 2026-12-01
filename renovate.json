@@ -11,9 +11,6 @@
   },
   "automerge": false,
   "automergeType": "pr",
-  "lockFileMaintenance": {
-    "enabled": true
-  },
   "customManagers": [
     {
       "customType": "regex",
@@ -32,6 +29,33 @@
       "depNameTemplate": "golang.org/x/vuln",
       "datasourceTemplate": "go",
       "versioningTemplate": "semver"
+    },
+    {
+      "customType": "regex",
+      "description": "CI で使う golangci-lint のバージョン",
+      "managerFilePatterns": ["/^\\.github/workflows/[^/]+\\.ya?ml$/"],
+      "matchStrings": ["GOLANGCI_LINT_VERSION:\\s*(?<currentValue>v\\d+\\.\\d+\\.\\d+)"],
+      "depNameTemplate": "golangci/golangci-lint",
+      "datasourceTemplate": "github-releases",
+      "versioningTemplate": "semver"
+    },
+    {
+      "customType": "regex",
+      "description": "CI で使う actionlint のバージョン",
+      "managerFilePatterns": ["/^\\.github/workflows/[^/]+\\.ya?ml$/"],
+      "matchStrings": ["ACTIONLINT_VERSION:\\s*(?<currentValue>v\\d+\\.\\d+\\.\\d+)"],
+      "depNameTemplate": "github.com/rhysd/actionlint",
+      "datasourceTemplate": "go",
+      "versioningTemplate": "semver"
+    },
+    {
+      "customType": "regex",
+      "description": "CI で使う zizmor のバージョン",
+      "managerFilePatterns": ["/^\\.github/workflows/[^/]+\\.ya?ml$/"],
+      "matchStrings": ["ZIZMOR_VERSION:\\s*(?<currentValue>\\d+\\.\\d+\\.\\d+)"],
+      "depNameTemplate": "zizmor",
+      "datasourceTemplate": "pypi",
+      "versioningTemplate": "pep440"
     }
   ],
   "packageRules": [
@@ -44,6 +68,13 @@
       "matchManagers": ["dockerfile"],
       "matchDatasources": ["docker"],
       "pinDigests": true
+    },
+    {
+    "description": "digest/pinDigest は releaseTimestamp が無く stability-days が pending のままになる (https://github.com/renovatebot/renovate/discussions/45202)",
+    "matchManagers": ["dockerfile"],
+    "matchUpdateTypes": ["pinDigest", "digest"],
+    "minimumReleaseAgeBehaviour": "timestamp-optional",
+    "automerge": true
     }
   ]
 }
