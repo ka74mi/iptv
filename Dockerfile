@@ -23,7 +23,7 @@ RUN git init -q /tsreadex && cd /tsreadex && \
     test "$(git rev-parse HEAD)" = "${TSREADEX_COMMIT}"
 RUN make -C /tsreadex LDFLAGS=-static
 
-FROM gcr.io/distroless/static-debian13:nonroot@sha256:aafe993665bf6200db38a02c11a9351e782a84b6a45e7f33b6695638c88e3931
+FROM gcr.io/distroless/static-debian13:nonroot@sha256:8ce6dd87e9823c5b48dcfb2c8604714ccb351ce59607327bcc4957448da279b5
 COPY --from=gobuilder /bin/iptv /usr/local/bin/iptv
 COPY --from=gobuilder /bin/healthcheck /usr/local/bin/healthcheck
 COPY --from=tsreadexbuilder /tsreadex/tsreadex /usr/local/bin/tsreadex
