@@ -115,7 +115,7 @@ func TestEPGConcurrentRequestsFetchOnce(t *testing.T) {
 	const n = 10
 	var wg sync.WaitGroup
 	codes := make([]int, n)
-	for i := 0; i < n; i++ {
+	for i := range n {
 		wg.Add(1)
 		go func(i int) { defer wg.Done(); codes[i] = f.get(nil).Code }(i)
 	}

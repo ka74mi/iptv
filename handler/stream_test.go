@@ -119,7 +119,7 @@ func TestStreamConcurrentAndCleanup(t *testing.T) {
 	base := runtime.NumGoroutine()
 
 	var wg sync.WaitGroup
-	for i := 0; i < 3; i++ {
+	for i := range 3 {
 		wg.Add(1)
 		go func(i int) {
 			defer wg.Done()
