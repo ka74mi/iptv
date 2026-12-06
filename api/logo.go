@@ -12,7 +12,7 @@ import (
 // キーは "ONIDSID" の8桁大文字16進数（例: "00070126"）、値は logo_id。
 func parseLogoIni(data []byte) map[string]int {
 	m := make(map[string]int)
-	for _, line := range strings.Split(string(data), "\n") {
+	for line := range strings.SplitSeq(string(data), "\n") {
 		kv := strings.SplitN(strings.TrimSpace(line), "=", 2)
 		if len(kv) != 2 {
 			continue
@@ -38,7 +38,7 @@ func parseLogoIni(data []byte) map[string]int {
 // parseLogoIndex はディレクトリリストをパースしてファイル名一覧を返す。
 func parseLogoIndex(data []byte) []string {
 	var names []string
-	for _, line := range strings.Split(string(data), "\n") {
+	for line := range strings.SplitSeq(string(data), "\n") {
 		a := strings.Fields(strings.TrimSpace(line))
 		if len(a) < 4 {
 			continue

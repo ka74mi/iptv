@@ -28,7 +28,7 @@ func TestGenerateM3U(t *testing.T) {
 		t.Fatalf("missing header: %q", out)
 	}
 	// 行を壊す制御文字は除去され、属性内のクォートは置き換えられる
-	for _, line := range strings.Split(out, "\n") {
+	for line := range strings.SplitSeq(out, "\n") {
 		if strings.ContainsAny(line, "\r") {
 			t.Fatalf("control char left in %q", line)
 		}
