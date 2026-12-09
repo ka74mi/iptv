@@ -1,4 +1,10 @@
 pre-commit:
   jobs:
+    - name: go-fix
+      run: go fix -diff ./...
+
+    - name: go-fmt
+      run: test -z "$(gofmt -l .)"
+
     - name: betterleaks
       run: betterleaks git --staged --redact --verbose
