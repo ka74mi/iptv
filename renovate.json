@@ -3,6 +3,7 @@
   "extends": ["config:recommended"],
   "timezone": "Asia/Tokyo",
   "schedule": ["* 0-5 * * *"],
+  "automergeSchedule": ["* 0-5 * * *"],
   "minimumReleaseAge": "7 days",
   "osvVulnerabilityAlerts": true,
   "vulnerabilityAlerts": {
@@ -11,6 +12,7 @@
   },
   "automerge": false,
   "automergeType": "pr",
+  "platformAutomerge": false,
   "customManagers": [
     {
       "customType": "regex",
@@ -60,22 +62,28 @@
   ],
   "packageRules": [
     {
-      "matchManagers": ["gomod", "dockerfile"],
-      "matchUpdateTypes": ["minor", "patch"],
-      "automerge": true
-    },
-    {
+      "description": "Docker イメージの digest を pin する",
       "matchManagers": ["dockerfile"],
       "matchDatasources": ["docker"],
       "pinDigests": true
     },
     {
-    "description": "digest/pinDigest は releaseTimestamp が無く stability-days が pending のままになる (https://github.com/renovatebot/renovate/discussions/45202)",
-    "matchManagers": ["dockerfile"],
-    "matchUpdateTypes": ["pinDigest", "digest"],
-    "minimumReleaseAgeBehaviour": "timestamp-optional",
-    "automerge": true
+      "description": "digest/pinDigest は releaseTimestamp が無く stability-days が pending のままになる (https://github.com/renovatebot/renovate/discussions/45202)",
+      "matchManagers": ["dockerfile"],
+      "matchUpdateTypes": ["pinDigest", "digest"],
+      "minimumReleaseAgeBehaviour": "timestamp-optional",
+      "automerge": true
+    },
+    {
+      "matchManagers": ["dockerfile"],
+      "matchManagers": ["gomod", "dockerfile"],
+      "matchUpdateTypes": ["minor", "patch"],
+      "automerge": true
+    },
+    {
+      "matchManagers": ["github-actions", "custom.regex"],
+      "matchUpdateTypes": ["minor", "patch"],
+      "automerge": true
     }
   ]
 }
-
