@@ -30,6 +30,8 @@ const (
 // Server.Shutdown は進行中のハンドラの終了を待つが、ストリームは自然には終わらない。
 // そこで全リクエストの親コンテキスト(BaseContext)をキャンセルして、
 // tsreadex を止め、defer でSrvPipeを切断しチューナーを閉じさせてから Shutdown する。
+//
+//declscope:shared
 func serve(ctx context.Context, ln net.Listener, h http.Handler) error {
 	reqCtx, cancelRequests := context.WithCancel(context.Background())
 	defer cancelRequests()

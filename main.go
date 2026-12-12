@@ -99,6 +99,12 @@ func main() {
 	slog.Info("stopped")
 }
 
+// fatal はエラーを記録してプロセスを終了する（設定の誤りなど、起動を続けられない場合に使う）。
+func fatal(msg string, args ...any) {
+	slog.Error(msg, args...)
+	os.Exit(1)
+}
+
 // normalizeBaseURL は BASE_URL を検証して正規化する。
 //
 // M3U/XMLTV 内のURLはすべてここから組み立てるため、末尾の "/" は取り除く
