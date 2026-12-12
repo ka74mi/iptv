@@ -13,7 +13,7 @@ import (
 	"testing"
 	"time"
 
-	"github.com/ka74mi/iptv/api"
+	"github.com/ka74mi/iptv/internal/edcb"
 )
 
 type epgFixture struct {
@@ -31,7 +31,7 @@ var epgBase = time.Date(2026, 10, 28, 12, 0, 0, 0, time.FixedZone("JST", 9*3600)
 
 func newEPGFixture(ttl time.Duration) *epgFixture {
 	f := &epgFixture{}
-	fetch := func(_ context.Context, from, to time.Time) ([]api.ServiceEventInfo, error) {
+	fetch := func(_ context.Context, from, to time.Time) ([]edcb.ServiceEventInfo, error) {
 		f.fetchN.Add(1)
 		f.from.Store(from)
 		f.to.Store(to)
@@ -44,16 +44,16 @@ func newEPGFixture(ttl time.Duration) *epgFixture {
 		if err != nil {
 			return nil, err
 		}
-		return []api.ServiceEventInfo{{
-			ServiceInfo: api.ServiceInfo{Onid: 4, Tsid: 2, Sid: 100, ServiceType: api.ServiceTypeDigitalTV, ServiceName: "テスト"},
-			EventList: []api.EventInfo{{
+		return []edcb.ServiceEventInfo{{
+			ServiceInfo: edcb.ServiceInfo{Onid: 4, Tsid: 2, Sid: 100, ServiceType: edcb.ServiceTypeDigitalTV, ServiceName: "テスト"},
+			EventList: []edcb.EventInfo{{
 				StartTime: epgBase, HasTime: true, DurationSec: 1800, HasDuration: true,
 				EventName: "番組", TextChar: "説明",
 			}},
 		}}, nil
 	}
 	now := func() time.Time { return epgBase.Add(time.Duration(f.offset.Load())) }
-	f.c = newEPGCache(fetch, func() *api.Catalog { return nil }, "http://x", ttl, now)
+	f.c = newEPGCache(fetch, func() *edcb.Catalog { return nil }, "http://x", ttl, now)
 	return f
 }
 
@@ -235,8 +235,8 @@ func TestEPGConditionalGet(t *testing.T) {
 	// 内容が変われば（再生成されて別のETagになれば）200で返る
 	old := f.get(nil).Header().Get("ETag")
 	f.advance(6 * time.Minute)
-	f.c.fetch = func(_ context.Context, from, to time.Time) ([]api.ServiceEventInfo, error) {
-		return []api.ServiceEventInfo{{ServiceInfo: api.ServiceInfo{Onid: 4, Sid: 1, ServiceType: api.ServiceTypeDigitalTV, ServiceName: "別"}}}, nil
+	f.c.fetch = func(_ context.Context, from, to time.Time) ([]edcb.ServiceEventInfo, error) {
+		return []edcb.ServiceEventInfo{{ServiceInfo: edcb.ServiceInfo{Onid: 4, Sid: 1, ServiceType: edcb.ServiceTypeDigitalTV, ServiceName: "別"}}}, nil
 	}
 	if w := f.get(map[string]string{"If-None-Match": old}); w.Code != 200 {
 		t.Fatalf("changed content = %d", w.Code)

@@ -3,7 +3,7 @@ package handler
 import (
 	"fmt"
 
-	"github.com/ka74mi/iptv/api"
+	"github.com/ka74mi/iptv/internal/edcb"
 )
 
 // tvgID は M3U の tvg-id と XMLTV の channel id に共通で使う識別子。
@@ -12,7 +12,7 @@ func tvgID(onid, tsid, sid uint16) string {
 }
 
 // logoURL はロゴが取得できているサービスの画像URLを返す。無ければ空文字。
-func logoURL(baseURL string, logos *api.LogoCache, onid, sid uint16) string {
+func logoURL(baseURL string, logos *edcb.LogoCache, onid, sid uint16) string {
 	if logos.Get(onid, sid) == nil {
 		return ""
 	}

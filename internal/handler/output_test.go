@@ -8,12 +8,12 @@ import (
 	"testing"
 	"time"
 
-	"github.com/ka74mi/iptv/api"
+	"github.com/ka74mi/iptv/internal/edcb"
 )
 
-func testCatalog() *api.Catalog {
-	logos := api.NewLogoCacheWith(map[[2]uint16][]byte{{4, 101}: []byte("PNG-DATA")})
-	return api.NewCatalog([]api.ServiceInfo{
+func testCatalog() *edcb.Catalog {
+	logos := edcb.NewLogoCacheWith(map[[2]uint16][]byte{{4, 101}: []byte("PNG-DATA")})
+	return edcb.NewCatalog([]edcb.ServiceInfo{
 		{Onid: 4, Tsid: 16625, Sid: 101, ServiceType: 0x01, ServiceName: "ＮＨＫ\r\n総合\"1\""},
 		{Onid: 4, Tsid: 16625, Sid: 102, ServiceType: 0xC0, ServiceName: "データ"},
 		{Onid: 32736, Tsid: 32736, Sid: 1024, ServiceType: 0x01, ServiceName: "地上局"},
@@ -54,12 +54,12 @@ func TestGenerateM3U(t *testing.T) {
 func TestGenerateXMLTV(t *testing.T) {
 	c := testCatalog()
 	start := time.Date(2026, 10, 28, 21, 0, 0, 0, time.FixedZone("JST", 9*3600))
-	seis := []api.ServiceEventInfo{
-		{ServiceInfo: c.Services[0], EventList: []api.EventInfo{
+	seis := []edcb.ServiceEventInfo{
+		{ServiceInfo: c.Services[0], EventList: []edcb.EventInfo{
 			{HasTime: true, StartTime: start, HasDuration: true, DurationSec: 1800, EventName: "ニュース & 天気", TextChar: "<概要>"},
 			{HasTime: false, HasDuration: true, DurationSec: 60, EventName: "時刻なし"},
 		}},
-		{ServiceInfo: c.Services[1], EventList: []api.EventInfo{{HasTime: true, StartTime: start, HasDuration: true, DurationSec: 60}}},
+		{ServiceInfo: c.Services[1], EventList: []edcb.EventInfo{{HasTime: true, StartTime: start, HasDuration: true, DurationSec: 60}}},
 	}
 	b, err := GenerateXMLTV(seis, "http://h:8080", c.Logos)
 	if err != nil {
@@ -83,7 +83,7 @@ func TestGenerateXMLTV(t *testing.T) {
 	}
 }
 
-func staticCat(c *api.Catalog) CatalogFunc { return func() *api.Catalog { return c } }
+func staticCat(c *edcb.Catalog) CatalogFunc { return func() *edcb.Catalog { return c } }
 
 func do(h http.HandlerFunc, pattern, target string) *httptest.ResponseRecorder {
 	mux := http.NewServeMux()
@@ -94,7 +94,7 @@ func do(h http.HandlerFunc, pattern, target string) *httptest.ResponseRecorder {
 }
 
 func TestPlaylistHandler(t *testing.T) {
-	w := do(PlaylistHandler(func() *api.Catalog { return nil }, "http://h"), PlaylistPattern, "/playlist")
+	w := do(PlaylistHandler(func() *edcb.Catalog { return nil }, "http://h"), PlaylistPattern, "/playlist")
 	if w.Code != http.StatusServiceUnavailable || w.Header().Get("Retry-After") == "" {
 		t.Fatalf("not ready = %d", w.Code)
 	}
@@ -120,11 +120,11 @@ func TestLogoHandler(t *testing.T) {
 		}
 	}
 	// ロゴが一つも取得できていないカタログでも404（panicしない）
-	empty := api.NewCatalog(testCatalog().Services, nil)
+	empty := edcb.NewCatalog(testCatalog().Services, nil)
 	if w := do(LogoHandler(staticCat(empty)), LogoPattern, "/logo/4/101.png"); w.Code != http.StatusNotFound {
 		t.Errorf("no logos = %d", w.Code)
 	}
-	if w := do(LogoHandler(func() *api.Catalog { return nil }), LogoPattern, "/logo/4/101.png"); w.Code != http.StatusServiceUnavailable {
+	if w := do(LogoHandler(func() *edcb.Catalog { return nil }), LogoPattern, "/logo/4/101.png"); w.Code != http.StatusServiceUnavailable {
 		t.Errorf("not ready = %d", w.Code)
 	}
 }

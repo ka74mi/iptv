@@ -7,11 +7,11 @@ import (
 	"testing"
 	"time"
 
-	"github.com/ka74mi/iptv/api"
+	"github.com/ka74mi/iptv/internal/edcb"
 )
 
-func cat(n int) *api.Catalog {
-	return api.NewCatalog(make([]api.ServiceInfo, n), nil)
+func cat(n int) *edcb.Catalog {
+	return edcb.NewCatalog(make([]edcb.ServiceInfo, n), nil)
 }
 
 func waitFor(t *testing.T, what string, cond func() bool) {
@@ -30,7 +30,7 @@ func TestRunCatalogRetriesThenRefreshes(t *testing.T) {
 	defer func() { catalogRetryMin, catalogRetryMax = time.Second, 30*time.Second }()
 
 	var calls atomic.Int32
-	load := func(_ context.Context, prev *api.Catalog) (*api.Catalog, error) {
+	load := func(_ context.Context, prev *edcb.Catalog) (*edcb.Catalog, error) {
 		n := calls.Add(1)
 		switch {
 		case n <= 3: // 初回取得: EDCB未起動を模して3回失敗
@@ -78,7 +78,7 @@ func TestRunCatalogStopsDuringInitialRetry(t *testing.T) {
 	ctx, cancel := context.WithCancel(context.Background())
 	done := make(chan struct{})
 	go func() {
-		runCatalog(ctx, store, func(context.Context, *api.Catalog) (*api.Catalog, error) { return nil, errors.New("down") }, 0)
+		runCatalog(ctx, store, func(context.Context, *edcb.Catalog) (*edcb.Catalog, error) { return nil, errors.New("down") }, 0)
 		close(done)
 	}()
 	time.Sleep(50 * time.Millisecond)

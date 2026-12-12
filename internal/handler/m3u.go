@@ -5,12 +5,12 @@ import (
 	"strings"
 	"unicode"
 
-	"github.com/ka74mi/iptv/api"
+	"github.com/ka74mi/iptv/internal/edcb"
 )
 
 // serviceTypeDigitalTV は ARIB STD-B10 で定義されるデジタルTVサービスの種別値。
 // 映像サービス以外（データ放送等）を除外するために使用する。
-const serviceTypeDigitalTV = api.ServiceTypeDigitalTV
+const serviceTypeDigitalTV = edcb.ServiceTypeDigitalTV
 
 func groupTitle(onid uint16) string {
 	switch onid {
@@ -42,7 +42,7 @@ func m3uAttr(s string) string {
 	return strings.ReplaceAll(m3uText(s), `"`, "'")
 }
 
-func GenerateM3U(services []api.ServiceInfo, baseURL string, logos *api.LogoCache) string {
+func GenerateM3U(services []edcb.ServiceInfo, baseURL string, logos *edcb.LogoCache) string {
 	var sb strings.Builder
 	sb.WriteString("#EXTM3U\n")
 	for _, s := range services {

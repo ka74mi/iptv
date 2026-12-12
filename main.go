@@ -14,8 +14,8 @@ import (
 	"syscall"
 	"time"
 
-	"github.com/ka74mi/iptv/api"
-	"github.com/ka74mi/iptv/handler"
+	"github.com/ka74mi/iptv/internal/edcb"
+	"github.com/ka74mi/iptv/internal/handler"
 	"github.com/ka74mi/iptv/internal/listen"
 )
 
@@ -55,7 +55,7 @@ func main() {
 		fatal("invalid MAX_STREAMS (must be an integer >= 1)", "value", os.Getenv("MAX_STREAMS"))
 	}
 
-	client := api.NewClient(edcbHost, edcbPort)
+	client := edcb.NewClient(edcbHost, edcbPort)
 
 	// /epg の生成結果をキャッシュする時間。EDCBへの問い合わせとXML生成は重いため、
 	// 番組表クライアントが頻繁に取りに来ても、この間は同じ結果を返す。0 でキャッシュしない。
@@ -77,8 +77,8 @@ func main() {
 	defer stop()
 
 	store := &catalogStore{}
-	go runCatalog(ctx, store, func(ctx context.Context, prev *api.Catalog) (*api.Catalog, error) {
-		return api.LoadCatalog(ctx, client, prev)
+	go runCatalog(ctx, store, func(ctx context.Context, prev *edcb.Catalog) (*edcb.Catalog, error) {
+		return edcb.LoadCatalog(ctx, client, prev)
 	}, refreshInterval)
 
 	mux := http.NewServeMux()
