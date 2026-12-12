@@ -1,3 +1,5 @@
+//declscope:namespace stream
+
 package handler
 
 import (
