@@ -1,4 +1,6 @@
-package api
+//declscope:namespace wire
+
+package edcb
 
 import (
 	"bytes"
@@ -160,7 +162,7 @@ func TestEnumPgInfoEx(t *testing.T) {
 		t.Fatalf("got %+v", got)
 	}
 	e := got[0].EventList
-	wantStart := time.Date(2026, 10, 28, 21, 30, 0, 0, jst)
+	wantStart := time.Date(2026, 10, 28, 21, 30, 0, 0, time.FixedZone("JST", 9*60*60))
 	if !e[0].HasTime || !e[0].StartTime.Equal(wantStart) || !e[0].HasDuration || e[0].DurationSec != 1800 ||
 		e[0].EventName != "ニュース" || e[0].TextChar != "概要" || e[0].Eid != 1 || e[0].Sid != 101 {
 		t.Errorf("event0 = %+v", e[0])

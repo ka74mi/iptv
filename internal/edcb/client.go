@@ -1,4 +1,4 @@
-package api
+package edcb
 
 import (
 	"context"
@@ -28,7 +28,6 @@ func NewClient(host string, port int) *Client {
 const (
 	cmdSuccess      = 1
 	maxResponseSize = 64 * 1024 * 1024 // 64MB
-	maxVectorCount  = 100_000
 )
 
 const (
@@ -144,21 +143,7 @@ func (c *Client) EnumService(ctx context.Context) ([]ServiceInfo, error) {
 // EDCBは番組の「開始時刻」で範囲を絞る点に注意（放送中の番組を含めるには
 // start を過去に遡らせる）。
 func (c *Client) EnumPgInfoEx(ctx context.Context, start, end time.Time) ([]ServiceEventInfo, error) {
-	// 検索キー4要素: [onid/tsid/sidのマスク][同]（0xffffffffffff = 全サービス対象）、
-	// [開始時刻の始点][終点]（FILETIME）。
-	keys := make([]byte, 0, 32)
-	keys = binary.LittleEndian.AppendUint64(keys, 0xffffffffffff)
-	keys = binary.LittleEndian.AppendUint64(keys, 0xffffffffffff)
-	keys = binary.LittleEndian.AppendUint64(keys, timeToFileTime(start))
-	keys = binary.LittleEndian.AppendUint64(keys, timeToFileTime(end))
-
-	// vector<LONGLONG>: [size:4（自身とcountを含む）][count:4][要素...]
-	payload := make([]byte, 0, 8+len(keys))
-	payload = binary.LittleEndian.AppendUint32(payload, uint32(8+len(keys)))
-	payload = binary.LittleEndian.AppendUint32(payload, 4)
-	payload = append(payload, keys...)
-
-	rbuf, err := c.sendCmd(ctx, cmdEnumPgInfoEx, payload)
+	rbuf, err := c.sendCmd(ctx, cmdEnumPgInfoEx, encodeEnumPgInfoEx(start, end))
 	if err != nil {
 		return nil, err
 	}
@@ -186,25 +171,11 @@ func (c *Client) EnumPgInfoEx(ctx context.Context, start, end time.Time) ([]Serv
 //   - SetChの戻り値 = EpgDataCap_BonのプロセスID → OpenViewStreamに使う
 //   - CloseNWTVに渡す値 = nwtvID（SetChに渡したNetworkTV ID）
 func (c *Client) SendNwTVIDSetCh(ctx context.Context, nwtvID int32, onid, tsid, sid uint16) (int32, error) {
-	w := newWriter()
-	pos := len(w.buf)
-	w.writeInt(0) // サイズ仮置き（後で書き換え）
-	w.writeInt(1) // use_sid=1（onid/tsid/sidで指定）
-	w.writeUshort(onid)
-	w.writeUshort(tsid)
-	w.writeUshort(sid)
-	w.writeInt(1)      // use_bon_ch=1（ID・送信モードを個別指定）
-	w.writeInt(nwtvID) // space_or_id=NetworkTV ID
-	w.writeInt(2)      // ch_or_mode=2（TCP）
-	binary.LittleEndian.PutUint32(w.buf[pos:], uint32(len(w.buf)-pos))
-
-	rbuf, err := c.sendCmd(ctx, cmdNwTVIDSetCh, w.buf)
+	rbuf, err := c.sendCmd(ctx, cmdNwTVIDSetCh, encodeNwTVIDSetCh(nwtvID, onid, tsid, sid))
 	if err != nil {
 		return 0, err
 	}
-	r := newReader(rbuf)
-	processID := r.i32() // EpgDataCap_BonのプロセスID
-	return processID, r.err
+	return parseProcessID(rbuf)
 }
 
 // SendNwTVIDClose はNetworkTV IDを指定してチューナーを終了する。
@@ -222,9 +193,7 @@ func (c *Client) SendNwTVIDSetCh(ctx context.Context, nwtvID int32, onid, tsid, 
 // 【ctx の注意】リクエストのctxがキャンセルされた後（クライアント切断・停止時）でも
 // チューナーは必ず閉じる必要があるため、呼び出し側は context.WithoutCancel(ctx) を渡すこと。
 func (c *Client) SendNwTVIDClose(ctx context.Context, nwtvID int32) error {
-	w := newWriter()
-	w.writeInt(nwtvID)
-	_, err := c.sendCmd(ctx, cmdNwTVIDClose, w.buf)
+	_, err := c.sendCmd(ctx, cmdNwTVIDClose, encodeInt(nwtvID))
 	return err
 }
 
@@ -286,9 +255,7 @@ func (c *Client) openViewStream(ctx context.Context, processID int32) (net.Conn,
 		return nil, ctxErr(ctx, err)
 	}
 
-	w := newWriter()
-	w.writeInt(processID)
-	if _, err := conn.Write(encodeRequest(cmdRelayViewStream, w.buf)); err != nil {
+	if _, err := conn.Write(encodeRequest(cmdRelayViewStream, encodeInt(processID))); err != nil {
 		return fail(err)
 	}
 	size, err := readResponseHeader(conn)
@@ -318,18 +285,7 @@ func (c *Client) openViewStream(ctx context.Context, processID int32) (net.Conn,
 //
 // 結果は names と同じ数・同じ順で返り、存在しないファイルは Data が空になる。
 func (c *Client) SendFileCopy2(ctx context.Context, names []string) ([]FileData, error) {
-	w := newWriter()
-	w.writeUshort(5) // CMD_VER
-	// vector<string>
-	pos := len(w.buf)
-	w.writeInt(0) // サイズ仮置き
-	w.writeInt(int32(len(names)))
-	for _, name := range names {
-		w.writeString(name)
-	}
-	binary.LittleEndian.PutUint32(w.buf[pos:], uint32(len(w.buf)-pos))
-
-	rbuf, err := c.sendCmd(ctx, cmdFileCopy2, w.buf)
+	rbuf, err := c.sendCmd(ctx, cmdFileCopy2, encodeFileCopy2(names))
 	if err != nil {
 		return nil, err
 	}

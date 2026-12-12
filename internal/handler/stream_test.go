@@ -16,7 +16,7 @@ import (
 	"testing"
 	"time"
 
-	"github.com/ka74mi/iptv/api"
+	"github.com/ka74mi/iptv/internal/edcb"
 )
 
 type fakeEDCB struct {
@@ -112,7 +112,7 @@ func TestStreamConcurrentAndCleanup(t *testing.T) {
 	f := &fakeEDCB{ln: ln}
 	go f.serve()
 	port := ln.Addr().(*net.TCPAddr).Port
-	cl := api.NewClient("127.0.0.1", port)
+	cl := edcb.NewClient("127.0.0.1", port)
 
 	srv := newStreamServer(cl, testServices(), 8)
 	defer srv.Close()
@@ -160,8 +160,8 @@ func TestStreamConcurrentAndCleanup(t *testing.T) {
 
 // ---- 以降: ④ 受け付けるリクエストの検証 ----
 
-func testServices() []api.ServiceInfo {
-	return []api.ServiceInfo{
+func testServices() []edcb.ServiceInfo {
+	return []edcb.ServiceInfo{
 		{Onid: 1, Tsid: 2, Sid: 100, ServiceType: 0x01},
 		{Onid: 1, Tsid: 2, Sid: 101, ServiceType: 0x01},
 		{Onid: 1, Tsid: 2, Sid: 102, ServiceType: 0x01},
@@ -169,13 +169,13 @@ func testServices() []api.ServiceInfo {
 	}
 }
 
-func newStreamServer(cl *api.Client, services []api.ServiceInfo, max int) *httptest.Server {
+func newStreamServer(cl *edcb.Client, services []edcb.ServiceInfo, max int) *httptest.Server {
 	mux := http.NewServeMux()
 	mux.HandleFunc(StreamPattern, StreamHandler(cl, staticCatalog(services), max))
 	return httptest.NewServer(mux)
 }
 
-func setupFake(t *testing.T) (*fakeEDCB, *api.Client) {
+func setupFake(t *testing.T) (*fakeEDCB, *edcb.Client) {
 	t.Helper()
 	dir := t.TempDir()
 	if err := os.WriteFile(dir+"/tsreadex", []byte("#!/bin/sh\nexec cat\n"), 0o755); err != nil {
@@ -189,7 +189,7 @@ func setupFake(t *testing.T) (*fakeEDCB, *api.Client) {
 	t.Cleanup(func() { ln.Close() })
 	f := &fakeEDCB{ln: ln}
 	go f.serve()
-	return f, api.NewClient("127.0.0.1", ln.Addr().(*net.TCPAddr).Port)
+	return f, edcb.NewClient("127.0.0.1", ln.Addr().(*net.TCPAddr).Port)
 }
 
 func (f *fakeEDCB) setChCount() int {
@@ -337,16 +337,16 @@ func TestStreamServerShutdownClosesTuner(t *testing.T) {
 	}
 }
 
-func staticCatalog(services []api.ServiceInfo) CatalogFunc {
-	c := api.NewCatalog(services, nil)
-	return func() *api.Catalog { return c }
+func staticCatalog(services []edcb.ServiceInfo) CatalogFunc {
+	c := edcb.NewCatalog(services, nil)
+	return func() *edcb.Catalog { return c }
 }
 
 // サービス一覧の初回取得前は503を返し、チューナーに触れない。
 func TestStreamNotReadyBeforeCatalogLoaded(t *testing.T) {
 	f, cl := setupFake(t)
 	mux := http.NewServeMux()
-	mux.HandleFunc(StreamPattern, StreamHandler(cl, func() *api.Catalog { return nil }, 2))
+	mux.HandleFunc(StreamPattern, StreamHandler(cl, func() *edcb.Catalog { return nil }, 2))
 	srv := httptest.NewServer(mux)
 	defer srv.Close()
 
@@ -366,8 +366,8 @@ func TestStreamNotReadyBeforeCatalogLoaded(t *testing.T) {
 // 一覧が差し替えられると、再起動なしで新しいサービスが配信対象になる。
 func TestStreamFollowsCatalogRefresh(t *testing.T) {
 	_, cl := setupFake(t)
-	var cur atomic.Pointer[api.Catalog]
-	cur.Store(api.NewCatalog([]api.ServiceInfo{{Onid: 1, Tsid: 2, Sid: 100, ServiceType: 0x01}}, nil))
+	var cur atomic.Pointer[edcb.Catalog]
+	cur.Store(edcb.NewCatalog([]edcb.ServiceInfo{{Onid: 1, Tsid: 2, Sid: 100, ServiceType: 0x01}}, nil))
 	mux := http.NewServeMux()
 	mux.HandleFunc(StreamPattern, StreamHandler(cl, cur.Load, 2))
 	srv := httptest.NewServer(mux)
@@ -385,7 +385,7 @@ func TestStreamFollowsCatalogRefresh(t *testing.T) {
 	if got := status("555"); got != http.StatusNotFound {
 		t.Fatalf("before = %d", got)
 	}
-	cur.Store(api.NewCatalog([]api.ServiceInfo{{Onid: 1, Tsid: 2, Sid: 555, ServiceType: 0x01}}, nil))
+	cur.Store(edcb.NewCatalog([]edcb.ServiceInfo{{Onid: 1, Tsid: 2, Sid: 555, ServiceType: 0x01}}, nil))
 	if got := status("555"); got != http.StatusOK {
 		t.Fatalf("after = %d", got)
 	}

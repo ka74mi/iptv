@@ -5,7 +5,7 @@ import (
 	"encoding/xml"
 	"time"
 
-	"github.com/ka74mi/iptv/api"
+	"github.com/ka74mi/iptv/internal/edcb"
 )
 
 type xmlTV struct {
@@ -32,10 +32,10 @@ type xmlIcon struct {
 	Src string `xml:"src,attr"`
 }
 
-func GenerateXMLTV(seis []api.ServiceEventInfo, baseURL string, logos *api.LogoCache) ([]byte, error) {
+func GenerateXMLTV(seis []edcb.ServiceEventInfo, baseURL string, logos *edcb.LogoCache) ([]byte, error) {
 	channels, programmes := 0, 0
 	for _, sei := range seis {
-		if sei.ServiceInfo.ServiceType == serviceTypeDigitalTV {
+		if sei.ServiceInfo.ServiceType == edcb.ServiceTypeDigitalTV {
 			channels++
 			programmes += len(sei.EventList)
 		}
@@ -46,7 +46,7 @@ func GenerateXMLTV(seis []api.ServiceEventInfo, baseURL string, logos *api.LogoC
 	}
 
 	for _, sei := range seis {
-		if sei.ServiceInfo.ServiceType != serviceTypeDigitalTV {
+		if sei.ServiceInfo.ServiceType != edcb.ServiceTypeDigitalTV {
 			continue
 		}
 		si := sei.ServiceInfo

@@ -13,7 +13,7 @@ import (
 	"sync/atomic"
 	"time"
 
-	"github.com/ka74mi/iptv/api"
+	"github.com/ka74mi/iptv/internal/edcb"
 )
 
 const (
@@ -63,7 +63,7 @@ func (d *deadlineWriter) Write(p []byte) (int, error) {
 //     サービス一覧の初回取得前は503。一覧は定期的に再取得され、その都度反映される。
 //   - HEAD はチューナーを起動せずヘッダーだけ返す（プローブ用）。
 //   - 同時ストリーム数は maxStreams まで。超過した場合は503（Retry-After付き）。
-func StreamHandler(client *api.Client, catalog CatalogFunc, maxStreams int) http.HandlerFunc {
+func StreamHandler(client *edcb.Client, catalog CatalogFunc, maxStreams int) http.HandlerFunc {
 	var seq atomic.Uint32
 
 	// 同時ストリーム数の上限（チューナー占有・EDCB負荷への対策）。
@@ -259,9 +259,4 @@ func syncAndSkipTS(r io.Reader, w io.Writer, skipPackets int) error {
 	// 以降はそのままwに転送
 	_, err := io.Copy(w, r)
 	return err
-}
-
-func parseUint16(s string) (uint16, bool) {
-	v, err := strconv.ParseUint(s, 10, 16)
-	return uint16(v), err == nil
 }

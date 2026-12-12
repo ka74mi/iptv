@@ -1,4 +1,6 @@
-package api
+//declscope:namespace wire
+
+package edcb
 
 import (
 	"testing"

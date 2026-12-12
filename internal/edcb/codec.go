@@ -1,4 +1,6 @@
-package api
+//declscope:namespace wire
+
+package edcb
 
 import (
 	"encoding/binary"
@@ -23,6 +25,8 @@ func timeToFileTime(t time.Time) uint64 {
 }
 
 // ---- 読み取り ----
+
+const maxVectorCount = 100_000
 
 var errOutOfRange = errors.New("out of range")
 

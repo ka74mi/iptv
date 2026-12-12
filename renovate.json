@@ -75,7 +75,6 @@
       "automerge": true
     },
     {
-      "matchManagers": ["dockerfile"],
       "matchManagers": ["gomod", "dockerfile"],
       "matchUpdateTypes": ["minor", "patch"],
       "automerge": true

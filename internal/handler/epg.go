@@ -14,7 +14,7 @@ import (
 	"sync/atomic"
 	"time"
 
-	"github.com/ka74mi/iptv/api"
+	"github.com/ka74mi/iptv/internal/edcb"
 )
 
 // EPGPattern はXMLTVのルーティングパターン。
@@ -33,7 +33,7 @@ const (
 	epgMaxStale = time.Hour
 )
 
-type epgFetchFunc func(ctx context.Context, from, to time.Time) ([]api.ServiceEventInfo, error)
+type epgFetchFunc func(ctx context.Context, from, to time.Time) ([]edcb.ServiceEventInfo, error)
 
 // epgEntry は生成済みのXMLTV（読み取り専用）。gzip版は初回要求時に1度だけ作る。
 type epgEntry struct {
@@ -84,7 +84,7 @@ type epgCache struct {
 //   - Accept-Encoding: gzip に対応し、ETag / If-None-Match で304を返す。
 //
 // ttl <= 0 の場合はキャッシュせず、要求ごとに取得する。
-func EPGHandler(client *api.Client, catalog CatalogFunc, baseURL string, ttl time.Duration) http.HandlerFunc {
+func EPGHandler(client *edcb.Client, catalog CatalogFunc, baseURL string, ttl time.Duration) http.HandlerFunc {
 	c := newEPGCache(client.EnumPgInfoEx, catalog, baseURL, ttl, time.Now)
 	return c.serveHTTP
 }
@@ -147,7 +147,7 @@ func (c *epgCache) build(ctx context.Context) (*epgEntry, error) {
 		return nil, err
 	}
 	// ロゴは一覧の取得前でも番組表自体は返せるよう、無ければ nil（ロゴなし）にする。
-	var logos *api.LogoCache
+	var logos *edcb.LogoCache
 	if cat := c.catalog(); cat != nil {
 		logos = cat.Logos
 	}
