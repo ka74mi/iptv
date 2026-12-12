@@ -1,3 +1,5 @@
+//declscope:namespace wire
+
 package edcb
 
 import (
