@@ -1,3 +1,5 @@
+//declscope:namespace wire
+
 package edcb
 
 import (
@@ -93,9 +95,7 @@ func readFileData(r *reader) FileData {
 	dataSize := sub.i32()
 	sub.i32() // パディング
 	// 負数や残りより大きいサイズは take がエラーにする。
-	if data := sub.take(int(dataSize)); sub.err == nil {
-		f.Data = bytes.Clone(data) // 応答バッファ全体を保持し続けないようコピーする
-	}
+	f.Data = bytes.Clone(sub.take(int(dataSize))) // 応答バッファ全体を保持し続けないようコピーする
 	r.absorb(sub)
 	return f
 }
@@ -103,6 +103,8 @@ func readFileData(r *reader) FileData {
 // ---- 応答全体のパース ----
 
 // parseServiceList は EnumService の応答を読む。
+//
+//declscope:shared
 func parseServiceList(buf []byte) ([]ServiceInfo, error) {
 	r := newReader(buf)
 	v := readVector(r, readServiceInfo)
@@ -110,6 +112,8 @@ func parseServiceList(buf []byte) ([]ServiceInfo, error) {
 }
 
 // parseProgramList は EnumPgInfoEx の応答を読む。
+//
+//declscope:shared
 func parseProgramList(buf []byte) ([]ServiceEventInfo, error) {
 	r := newReader(buf)
 	v := readVector(r, readServiceEventInfo)
@@ -117,6 +121,8 @@ func parseProgramList(buf []byte) ([]ServiceEventInfo, error) {
 }
 
 // parseFileCopy2 は SendFileCopy2 の応答を読む。形式: [CMD_VER:2][vector<FILE_DATA>]
+//
+//declscope:shared
 func parseFileCopy2(buf []byte) ([]FileData, error) {
 	r := newReader(buf)
 	ver := r.u16()
@@ -128,4 +134,11 @@ func parseFileCopy2(buf []byte) ([]FileData, error) {
 	}
 	v := readVector(r, readFileData)
 	return v, r.err
+}
+
+//declscope:shared
+func parseProcessID(buf []byte) (int32, error) {
+	r := newReader(buf)
+	processID := r.i32() // EpgDataCap_BonのプロセスID
+	return processID, r.err
 }
