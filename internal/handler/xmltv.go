@@ -35,7 +35,7 @@ type xmlIcon struct {
 func GenerateXMLTV(seis []edcb.ServiceEventInfo, baseURL string, logos *edcb.LogoCache) ([]byte, error) {
 	channels, programmes := 0, 0
 	for _, sei := range seis {
-		if sei.ServiceInfo.ServiceType == serviceTypeDigitalTV {
+		if sei.ServiceInfo.ServiceType == edcb.ServiceTypeDigitalTV {
 			channels++
 			programmes += len(sei.EventList)
 		}
@@ -46,7 +46,7 @@ func GenerateXMLTV(seis []edcb.ServiceEventInfo, baseURL string, logos *edcb.Log
 	}
 
 	for _, sei := range seis {
-		if sei.ServiceInfo.ServiceType != serviceTypeDigitalTV {
+		if sei.ServiceInfo.ServiceType != edcb.ServiceTypeDigitalTV {
 			continue
 		}
 		si := sei.ServiceInfo
