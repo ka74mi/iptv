@@ -2,8 +2,6 @@
   "$schema": "https://docs.renovatebot.com/renovate-schema.json",
   "extends": ["config:recommended"],
   "timezone": "Asia/Tokyo",
-  "schedule": ["* 0-5 * * *"],
-  "automergeSchedule": ["* 0-5 * * *"],
   "minimumReleaseAge": "7 days",
   "osvVulnerabilityAlerts": true,
   "vulnerabilityAlerts": {
@@ -12,7 +10,6 @@
   },
   "automerge": false,
   "automergeType": "pr",
-  "platformAutomerge": false,
   "customManagers": [
     {
       "customType": "regex",
@@ -68,11 +65,11 @@
       "pinDigests": true
     },
     {
-      "description": "digest/pinDigest は releaseTimestamp が無く stability-days が pending のままになる (https://github.com/renovatebot/renovate/discussions/45202)",
+      "description": "digest/pinDigest は releaseTimestamp が無く stability-days が pending のままになる (https://github.com/renovatebot/renovate/discussions/45202)。公開直後のイメージが入り得るため手動マージとし、最後の更新から 7 日ほど待ってマージする",
       "matchManagers": ["dockerfile"],
       "matchUpdateTypes": ["pinDigest", "digest"],
       "minimumReleaseAgeBehaviour": "timestamp-optional",
-      "automerge": true
+      "automerge": false
     },
     {
       "matchManagers": ["gomod", "dockerfile"],
