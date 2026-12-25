@@ -2,8 +2,6 @@
   "$schema": "https://docs.renovatebot.com/renovate-schema.json",
   "extends": ["config:recommended"],
   "timezone": "Asia/Tokyo",
-  "schedule": ["* 0-5 * * *"],
-  "automergeSchedule": ["* 0-5 * * *"],
   "minimumReleaseAge": "7 days",
   "osvVulnerabilityAlerts": true,
   "vulnerabilityAlerts": {
@@ -12,7 +10,6 @@
   },
   "automerge": false,
   "automergeType": "pr",
-  "platformAutomerge": false,
   "customManagers": [
     {
       "customType": "regex",
