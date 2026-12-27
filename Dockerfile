@@ -14,7 +14,7 @@ go build -ldflags="-s" -trimpath -o /bin/healthcheck ./healthcheck
 EOF
 
 # tsreadex はネイティブバイナリなのでターゲットのアーキテクチャでビルドする
-FROM debian:13@sha256:3cda3ca472ce45507a5109c6a3907093e24d9ae67d55954c9a07a45665dafba2 AS tsreadexbuilder
+FROM debian:13@sha256:db311a288aef4e4e0a3c2c1de9a948150774c7a16ac449fc117c899faff8902c AS tsreadexbuilder
 
 RUN <<EOF
 set -eux
